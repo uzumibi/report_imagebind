@@ -8,4 +8,5 @@ regex
 einops
 iopath
 numpy>=1.19
+soundfile
 types-regex

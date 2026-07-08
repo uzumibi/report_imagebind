@@ -23,6 +23,18 @@ from imagebind.models.multimodal_preprocessors import SimpleTokenizer
 DEFAULT_AUDIO_FRAME_SHIFT_MS = 10  # in milliseconds
 
 
+def load_audio(audio_path):
+    try:
+        return torchaudio.load(audio_path)
+    except ImportError as exc:
+        if "TorchCodec" not in str(exc):
+            raise
+        import soundfile as sf
+
+        waveform, sample_rate = sf.read(audio_path, dtype="float32", always_2d=True)
+        return torch.from_numpy(waveform.T), sample_rate
+
+
 def return_bpe_path():
     return pkg_resources.resource_filename(
         "imagebind", "bpe/bpe_simple_vocab_16e6.txt.gz"
@@ -135,7 +147,7 @@ def load_and_transform_audio_data(
     )
 
     for audio_path in audio_paths:
-        waveform, sr = torchaudio.load(audio_path)
+        waveform, sr = load_audio(audio_path)
         if sample_rate != sr:
             waveform = torchaudio.functional.resample(
                 waveform, orig_freq=sr, new_freq=sample_rate
